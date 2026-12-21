@@ -203,6 +203,17 @@ button.rec{background:var(--es);border-color:var(--es);color:#fff}
 .quiz{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:16px}
 .quiz .q{font-size:64px;line-height:1;min-width:80px;text-align:center}
 
+/* alphabet drill */
+.drill{margin-top:12px;display:grid;gap:14px}
+.drill .g{font-size:84px;line-height:1;font-weight:500}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.opts button{min-height:64px;background:var(--bg);font-size:16px}
+.opts button.gl{font-size:40px;line-height:1}
+.opts button.ok{background:var(--he);border-color:var(--he);color:#fff}
+.opts button.no{border:2px solid var(--es);color:var(--es)}
+#dMode button[aria-pressed=true]{background:var(--he);border-color:var(--he);color:#fff}
+@media(max-width:600px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 /* library */
 .lib{margin-top:16px;display:grid;gap:8px}
 .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:12px 14px;border-radius:12px;background:var(--card)}
@@ -350,12 +361,9 @@ body.notts #aud{display:none}
  <section class="band" id="alpha">
   <div class="wrap">
    <h2>Hebrew alphabet</h2>
-   <p class="small" id="alphaSub">Tap a letter once when you are learning it, twice when you read it without thinking.</p>
-   <div class="quiz">
-    <div class="q" id="qL" lang="he" dir="rtl">א</div>
-    <div><p id="qA" class="small">Which letter is this, and how does it sound?</p>
-    <div class="row" style="margin-top:8px"><button type="button" id="qShow">Reveal</button><button type="button" id="qNext">Next letter</button></div></div>
-   </div>
+   <p class="small" id="alphaSub">Run a drill below: three right answers in a row marks a letter fluent. You can also tap a letter to set it yourself.</p>
+   <div class="row" id="dMode" style="margin-top:14px"><span class="small">Drill:</span><button type="button" data-dm="hear" aria-pressed="true">Hear it, find the letter</button><button type="button" data-dm="see" aria-pressed="false">See it, pick the sound</button></div>
+   <div class="card drill" id="drill"></div>
    <div class="alpha" id="abc" dir="rtl" lang="he"></div>
   </div>
  </section>
@@ -404,6 +412,8 @@ const IV=[0,1,2,4,8,16,32];
 const LV=[['A0',0],['A1',500],['A2',1000],['B1',2000],['B2',4000],['C1',8000]];
 const LS='lang-dash-v1';
 const AB=[['א','Alef','silent or a'],['ב','Bet / Vet','b or v'],['ג','Gimel','g'],['ד','Dalet','d'],['ה','He','h'],['ו','Vav','v, o or u'],['ז','Zayin','z'],['ח','Het','kh, from the throat'],['ט','Tet','t'],['י','Yod','y or i'],['כ','Kaf / Khaf','k or kh'],['ך','Final Khaf','kh'],['ל','Lamed','l'],['מ','Mem','m'],['ם','Final Mem','m'],['נ','Nun','n'],['ן','Final Nun','n'],['ס','Samekh','s'],['ע','Ayin','silent or a'],['פ','Pe / Fe','p or f'],['ף','Final Fe','f'],['צ','Tsadi','ts'],['ץ','Final Tsadi','ts'],['ק','Qof','k'],['ר','Resh','r'],['ש','Shin / Sin','sh or s'],['ת','Tav','t']];
+const HN={'א':'אלף','ב':'בית','ג':'גימל','ד':'דלת','ה':'הא','ו':'וו','ז':'זין','ח':'חית','ט':'טית','י':'יוד','כ':'כף','ך':'כף סופית','ל':'למד','מ':'מם','ם':'מם סופית','נ':'נון','ן':'נון סופית','ס':'סמך','ע':'עין','פ':'פא','ף':'פא סופית','צ':'צדי','ץ':'צדי סופית','ק':'קוף','ר':'ריש','ש':'שין','ת':'תו'};
+const EXW={'א':['אבא','abba','dad'],'ב':['בית','bayit','house'],'ג':['גמל','gamal','camel'],'ד':['דג','dag','fish'],'ה':['הר','har','mountain'],'ו':['ורד','vered','rose'],'ז':['זמן','zman','time'],'ח':['חלב','chalav','milk'],'ט':['טוב','tov','good'],'י':['יום','yom','day'],'כ':['כלב','kelev','dog'],'ך':['מלך','melech','king'],'ל':['לחם','lechem','bread'],'מ':['מים','mayim','water'],'ם':['שלום','shalom','hello'],'נ':['נר','ner','candle'],'ן':['לבן','lavan','white'],'ס':['ספר','sefer','book'],'ע':['עין','ayin','eye'],'פ':['פה','pe','mouth'],'ף':['כסף','kesef','money'],'צ':['צבע','tseva','colour'],'ץ':['עץ','ets','tree'],'ק':['קפה','kafe','coffee'],'ר':['ראש','rosh','head'],'ש':['שמש','shemesh','sun'],'ת':['תפוח','tapuach','apple']};
 const BL=[['Flashcards','Ten cards from your saved sentences. Say each one out loud.','#deckWrap'],['Write','Three to five sentences from your day, then check them.','#writeWrap'],['Listen and read aloud','Play your sentences, then repeat them after the voice.','#library']];
 const IP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const IM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
@@ -421,7 +431,7 @@ const S={sentences:{},days:{},settings:{},topics:{},tests:{}};
 const ready={sentences:false,days:false,settings:false,topics:false,tests:false};
 let rate=1;try{rate=+localStorage.getItem('lang-dash-v1-rate')||1}catch(e){}
 let dict=null,listening=null,curLang=null,sink=null,partial='',heard={};const noDict=new Set();
-let db=null,mode='wait',active=PLAN[new Date().getDay()],queue=null,editing=null,undo=null,tts=null,sample=null,showAll=false,quiz={i:0,shown:false},tTimer;
+let db=null,mode='wait',active=PLAN[new Date().getDay()],queue=null,editing=null,undo=null,tts=null,sample=null,showAll=false,tTimer;
 
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -581,9 +591,9 @@ function renderTopics(){
 
 function renderAlpha(){
  const a=S.settings.alpha||{};const f=AB.filter(x=>a[x[0]]===2).length;
- $('#alphaSub').textContent=`${f} of ${AB.length} letters read fluently. Tap a letter once when you are learning it, twice when you read it without thinking.`;
+ $('#alphaSub').textContent=`${f} of ${AB.length} letters read fluently. Run a drill: three right answers in a row marks a letter fluent. You can also tap a letter to set it yourself.`;
  $('#abc').innerHTML=AB.map(x=>`<button type="button" class="s${a[x[0]]||0}" data-a="${x[0]}" aria-label="${x[1]}, ${['new','learning','fluent'][a[x[0]]||0]}"><b>${x[0]}</b><span dir="ltr">${x[1]}</span></button>`).join('');
- const q=AB[quiz.i];$('#qL').textContent=q[0];$('#qA').textContent=quiz.shown?`${q[1]}, sounds like ${q[2]}`:'Which letter is this, and how does it sound?';
+
 }
 
 function renderLib(){
@@ -778,9 +788,30 @@ $('#deck').onclick=e=>{const b=e.target.closest('button');if(!b)return;
 };
 $('#langs').onchange=e=>{const l=e.target.dataset.st;if(!l)return;if(!canWrite('settings')){renderProg();return}putSettings({start:{...(S.settings.start||{}),[l]:e.target.value}})};
 $('#abc').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(!canWrite('settings'))return;const a={...(S.settings.alpha||{})},k=b.dataset.a;a[k]=((a[k]||0)+1)%3;putSettings({alpha:a})};
-function nextQuiz(){const a=S.settings.alpha||{};let pool=AB.map((x,i)=>i).filter(i=>a[AB[i][0]]!==2);if(!pool.length)pool=AB.map((x,i)=>i);let i=pool[Math.floor(Math.random()*pool.length)];if(pool.length>1&&i===quiz.i)i=pool[(pool.indexOf(i)+1)%pool.length];quiz={i,shown:false};renderAlpha()}
-$('#qShow').onclick=()=>{quiz.shown=true;renderAlpha()};
-$('#qNext').onclick=nextQuiz;
+const DR={mode:'hear',i:0,opts:[],pick:null,n:0,right:0};
+function sayLetter(i,withWord){const x=AB[i],w=EXW[x[0]];speakText(HN[x[0]]+(withWord?'. '+w[0]:''),'he')}
+function newDrill(){const a=S.settings.alpha||{},idx=AB.map((x,i)=>i);
+ const w=idx.map(i=>a[AB[i][0]]===2?1:4),tot=w.reduce((s,x)=>s+x,0);let r=Math.random()*tot,i=0;while(r>w[i]){r-=w[i];i++}
+ if(i===DR.i&&AB.length>1)i=(i+1+Math.floor(Math.random()*(AB.length-1)))%AB.length;
+ const others=shuffle(idx.filter(j=>j!==i&&AB[j][1]!==AB[i][1])).slice(0,3);
+ Object.assign(DR,{i,opts:shuffle([i,...others]),pick:null});renderDrill();if(DR.mode==='hear'&&tts)sayLetter(i,false)}
+function renderDrill(){
+ document.querySelectorAll('#dMode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dm===DR.mode));
+ const x=AB[DR.i],w=EXW[x[0]],done=DR.pick!=null,hear=DR.mode==='hear';
+ if(hear&&!tts){$('#drill').innerHTML='<p class="small">The listening drill needs the voice, which is not available here. Try "See it, pick the sound".</p>';return}
+ $('#drill').innerHTML=`<div class="row" style="justify-content:space-between"><span class="small">${hear?'Listen, then tap the letter you heard.':'Which sound does this letter make?'}${DR.n?` · this round ${DR.right} of ${DR.n}`:''}</span>${tts?`<button type="button" class="icon" id="dPlay">${IP}${hear?'Play again':'Hear it'}</button>`:''}</div>
+ ${hear?'':`<p class="g" lang="he" dir="rtl">${x[0]}</p>`}
+ <div class="opts"${hear?' dir="rtl"':''}>${DR.opts.map(j=>{const y=AB[j],cls=done?(j===DR.i?' ok':j===DR.pick?' no':''):'';return `<button type="button" data-do="${j}" class="${hear?'gl':''}${cls}"${done?' disabled':''} ${hear?'lang="he"':''}>${hear?y[0]:`${y[1]}<br><span class="small">${y[2]}</span>`}</button>`}).join('')}</div>
+ ${done?`<p><b>${DR.pick===DR.i?'Right.':'Not quite.'}</b> <span lang="he" dir="rtl" style="font-size:22px">${x[0]}</span> is ${x[1]}, sounds like ${x[2]}. As in <span lang="he" dir="rtl">${w[0]}</span> (${w[1]}, ${w[2]}).</p><div class="row"><button type="button" class="pri" id="dNext">Next letter</button>${tts?`<button type="button" class="icon" id="dWord">${IP}Hear the word</button>`:''}</div>`:''}`}
+function answerDrill(j){if(DR.pick!=null)return;DR.pick=j;DR.n++;const ok=j===DR.i;if(ok)DR.right++;
+ if(canWrite('settings')){const k=AB[DR.i][0],a={...(S.settings.alpha||{})},run={...(S.settings.alphaRun||{})};
+  if(ok){run[k]=(run[k]||0)+1;a[k]=run[k]>=3?2:Math.max(a[k]||0,1)}else{run[k]=0;a[k]=a[k]===2?1:Math.max(a[k]||0,1)}
+  putSettings({alpha:a,alphaRun:run})}
+ renderDrill();if(tts)sayLetter(DR.i,true)}
+$('#dMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;DR.mode=b.dataset.dm;DR.n=0;DR.right=0;newDrill()};
+$('#drill').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.do!=null){answerDrill(+b.dataset.do);return}
+ if(b.id==='dPlay')sayLetter(DR.i,false);else if(b.id==='dWord'){const w=EXW[AB[DR.i][0]];speakText(w[0],'he')}else if(b.id==='dNext')newDrill()};
 $('#qText').oninput=renderLib;$('#qLang').onchange=renderLib;
 $('#more').onclick=()=>{showAll=true;renderLib()};
 $('#lib').onclick=e=>{const b=e.target.closest('button');if(!b)return;
@@ -823,9 +854,10 @@ $('#audStop').onclick=()=>{try{tts&&tts.stop()}catch(_){}};
 $('#spd').onchange=e=>{rate=+e.target.value;drawAud();try{localStorage.setItem('lang-dash-v1-rate',String(rate))}catch(_){}try{tts&&tts.setRate(rate)}catch(_){}};
 try{$('#flip').checked=!!localStorage.getItem(LS+'-flip')}catch(e){}
 setFormLang(active==='all'?'es':active);
-quiz.i=Math.floor(Math.random()*AB.length);
+DR.i=Math.floor(Math.random()*AB.length);
 render();
 renderQuiz();
+newDrill();
 let base=null,uid=null,migrating=false;
 async function migrate(){
  /* one time: copy data saved before it became private (shared paths) into this person's own space */
@@ -855,7 +887,7 @@ function sub(){
 (async()=>{try{dict=window.claude&&window.claude.use?await window.claude.use('dictation'):null}catch(e){dict=null}
  if(dict){dict.onState(onDictState);dict.onPartial(({text})=>{partial=text;if(listening==='field'||listening==='quiz')drawFieldMic();else{renderDeck();renderLib()}});dict.onFinal(({text})=>{if(sink)sink(text);partial='';if(listening==='quiz')drawQuizMic();else if(listening!=='field'){renderDeck();renderLib()}})}
  document.body.classList.toggle('nodict',!dict);drawFieldMic()})();
-(async()=>{try{tts=window.claude&&window.claude.use?await window.claude.use('tts'):null}catch(e){tts=null}document.body.classList.toggle('notts',!tts);drawAud();if(tts&&tts.onState)tts.onState(({state})=>$('#audStop').classList.toggle('on',state==='speaking'))})();
+(async()=>{try{tts=window.claude&&window.claude.use?await window.claude.use('tts'):null}catch(e){tts=null}document.body.classList.toggle('notts',!tts);drawAud();renderDrill();if(tts&&tts.onState)tts.onState(({state})=>$('#audStop').classList.toggle('on',state==='speaking'))})();
 (async()=>{try{sample=window.claude&&window.claude.use?await window.claude.use('sample'):null}catch(e){sample=null}document.body.classList.toggle('nosample',!sample)})();
 }
 </script>
